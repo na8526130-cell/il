@@ -5,11 +5,18 @@ import { app, APP_ROOT, PORT } from './server/app.ts';
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const singleHtml = path.resolve(APP_ROOT, 'index.html');
+    app.get(['/', '/index.html'], (_req, res) => {
+      res.sendFile(singleHtml);
+    });
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.use((_req, res) => {
+      res.sendFile(singleHtml);
+    });
   } else {
     const distDir = path.resolve(APP_ROOT, 'dist');
     app.use(express.static(distDir));
